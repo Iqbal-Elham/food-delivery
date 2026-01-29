@@ -1,24 +1,79 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+/**
+ * Root Layout
+ * Wraps the entire app with providers and configures navigation
+ */
+
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import * as SplashScreen from 'expo-splash-screen';
+import { CartProvider } from '../src/context/CartContext';
+import { Colors } from '../src/constants/theme';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+// Keep the splash screen visible while we fetch resources
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  useEffect(() => {
+    // Hide splash screen after a short delay
+    const hideSplash = async () => {
+      await SplashScreen.hideAsync();
+    };
+    
+    // Small delay to ensure smooth transition
+    const timer = setTimeout(hideSplash, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+    <CartProvider>
+      <StatusBar style="dark" backgroundColor={Colors.background} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: Colors.background },
+          animation: 'slide_from_right',
+        }}
+      >
+        <Stack.Screen 
+          name="index" 
+          options={{
+            title: 'Restaurants',
+          }}
+        />
+        <Stack.Screen 
+          name="restaurant/[id]" 
+          options={{
+            title: 'Menu',
+          }}
+        />
+        <Stack.Screen 
+          name="cart" 
+          options={{
+            title: 'Cart',
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="checkout" 
+          options={{
+            title: 'Checkout',
+          }}
+        />
+        <Stack.Screen 
+          name="order/[id]" 
+          options={{
+            title: 'Order Status',
+            gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen 
+          name="admin" 
+          options={{
+            title: 'Admin Orders',
+          }}
+        />
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    </CartProvider>
   );
 }

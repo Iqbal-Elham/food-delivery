@@ -1,0 +1,200 @@
+---
+alwaysApply: true
+---
+
+# GitHub Copilot Instructions – Food Ordering Mobile App (React Native)
+
+You are a senior React Native engineer.
+Generate clean, scalable, production-ready code.
+Use TypeScript everywhere.
+Prefer functional components and hooks.
+
+---
+
+## Tech Stack
+
+- React Native (Expo)
+- TypeScript
+- React Navigation (Stack)
+- Context API for state management
+- Expo SQLite or AsyncStorage for local DB
+- Expo Notifications (local notifications only)
+- Cash on Delivery (no online payment)
+
+---
+
+## App Overview
+
+This is a food ordering mobile app with:
+- Restaurant listing
+- Restaurant menu
+- Cart and checkout
+- Order lifecycle
+- Restaurant admin order management
+- Local-only database (no backend)
+
+---
+
+## Navigation Structure
+
+Create navigation using React Navigation with these screens:
+
+- RestaurantList
+- RestaurantMenu
+- Cart
+- Checkout
+- OrderStatus
+- AdminOrders
+
+Use createNativeStackNavigator.
+Add proper TypeScript navigation params.
+
+---
+
+## Data Models (TypeScript)
+
+Create TypeScript types for:
+
+### Restaurant
+- id: string
+- name: string
+- image: string
+- cuisine: string
+
+### MenuItem
+- id: string
+- restaurantId: string
+- name: string
+- price: number
+- category: string
+- image?: string
+
+### OrderItem
+- menuItemId: string
+- name: string
+- price: number
+- quantity: number
+
+### Order
+- id: string
+- restaurantId: string
+- items: OrderItem[]
+- total: number
+- status: OrderStatus
+- paymentMethod: "CASH"
+- createdAt: string
+
+### OrderStatus (Enum)
+- PLACED
+- ACCEPTED
+- PREPARING
+- OUT_FOR_DELIVERY
+- DELIVERED
+
+---
+
+## Local Database Layer
+
+Create a local database service using Expo SQLite (preferred) or AsyncStorage.
+
+Include functions:
+- initDb()
+- getRestaurants()
+- getMenuByRestaurant(restaurantId)
+- saveOrder(order)
+- getOrders()
+- updateOrderStatus(orderId, status)
+
+Use dummy seed data for restaurants and menu items.
+
+---
+
+## Global State (Cart)
+
+Create a Cart Context using React Context API.
+
+Cart features:
+- addToCart(menuItem)
+- removeFromCart(menuItemId)
+- updateQuantity(menuItemId, quantity)
+- clearCart()
+- calculate total price
+
+Wrap the app with CartProvider.
+
+---
+
+## Screen Instructions
+
+### RestaurantList Screen
+- Display list of restaurants using FlatList
+- Show name, cuisine, image
+- On press → navigate to RestaurantMenu with restaurantId
+
+---
+
+### RestaurantMenu Screen
+- Receive restaurantId from navigation params
+- Display menu items filtered by restaurantId
+- Group items by category
+- Each item has Add to Cart button
+
+---
+
+### Cart Screen
+- Display cart items
+- Increase / decrease quantity
+- Remove item
+- Show total price
+- Checkout button → Checkout screen
+
+---
+
+### Checkout Screen
+- Show order summary
+- Payment method fixed to Cash on Delivery
+- Place Order button:
+  - Save order to local DB
+  - Clear cart
+  - Trigger local notification
+  - Navigate to OrderStatus screen
+
+---
+
+### OrderStatus Screen
+- Show current order status
+- Display step indicator:
+  PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED
+- Fetch order from local DB
+- Update UI when status changes
+
+---
+
+### AdminOrders Screen
+- Fetch all orders from local DB
+- Display order details and current status
+- Buttons to update order status
+- On status change:
+  - Update DB
+  - Trigger local notification
+
+---
+
+## Notifications
+
+Integrate Expo Notifications.
+
+Trigger local notifications when:
+- New order is placed
+- Order status changes
+
+Request notification permissions on app startup.
+
+---
+
+## Coding Guidelines
+
+- Use functional components only
+- Use hooks (useState, useEffect, useContext)
+- Write reusable components
+- Add comments where logic is important
